@@ -9,10 +9,10 @@ desktop. One install gives you:
 - **crate-mark**: the Crate logo on the QS Bar, shown while Crate is installed,
   with now playing, transport and Crate's equalizer (Smart, Genre, Adaptive,
   presets) in a panel drawn to Crate's player spec.
-- **Icons**: `crate-icons`, Solar glyphs drawn like Crate's UI; brand apps
-  (Firefox, Slack, Steam, JetBrains IDEs...) keep their mark, redrawn in Crate's
-  colours; every other installed app gets a Solar glyph (`crateize.py`, kept
-  current as you install apps).
+- **Icons**: `crate-icons`, Solar glyphs drawn like Crate's UI; Crate and
+  Decks wear their own marks, and brand apps (Firefox, Slack, Steam, JetBrains
+  IDEs...) keep theirs, redrawn in Crate's colours; every other installed app
+  gets a Solar glyph (`crateize.py`, kept current as you install apps).
 - **The terminal**: kitty and alacritty in Crate's ANSI palette, eza in a
   monochrome Crate theme, and the prompt in Crate colours.
 - **Crate Palette**: a command palette for Super+Space (`launcher/crate-palette`)

@@ -389,7 +389,7 @@ def folder_svg(emblem, size):
 
 
 def crate_svg(size, logo_svg):
-    """The Crate app icon: the real Crate logo, bare or on the tile."""
+    """A Crate app's icon: its real logo, bare or on the tile."""
     defs, body = tile(size, "crate") if APP_STYLE == "tile" else ("", "")
     inner = logo_svg.split(">", 1)[1].rsplit("</svg>", 1)[0]
     inner = re.sub(r'id="g(\d)"', r'id="cl\1"', inner)
@@ -438,6 +438,10 @@ Tiles, folders and the build script: part of Crate for Ryoku.
 
 def main(out, logo_path):
     logo = open(logo_path).read()
+    # Decks, Crate's DJ app: its mark beside the Crate logo, with a heavier cut
+    # for the fixed sizes (16 to 32 px)
+    decks, decks_small = (open(os.path.join(os.path.dirname(logo_path), name)).read()
+                          for name in ("decks-logo.svg", "decks-favicon.svg"))
     dirs, sections = [], []
     for size in SIZES:
         name = "scalable" if size == "scalable" else f"{size}x{size}"
@@ -472,6 +476,8 @@ def main(out, logo_path):
         data = crate_svg(size, logo)
         for n in ("app.cratemusic.crate.desktop", "app.cratemusic.crate", "crate", "crate-desktop"):
             put(os.path.join(apps, n + ".svg"), data)
+        data = crate_svg(size, decks if size == "scalable" else decks_small)
+        put(os.path.join(apps, "app.cratemusic.decks.svg"), data)
         for emblem, names in PLACES.items():
             data = folder_svg(emblem, size)
             for n in names:
