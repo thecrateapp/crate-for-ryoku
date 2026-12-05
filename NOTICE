@@ -33,6 +33,9 @@ Third-party material shipped in this repository or in its builds:
   16.37.0: the silhouette brand marks in icons/brand-icons.json. Only marks
   Simple Icons lists without a licence of their own are vendored
   (brand_export.mjs refuses the rest).
+- The whale of the Orca icon (icons/orca/): Emoji One's monotone "whale" by the
+  Emoji One project, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+  recoloured in white and cyan with a heavier line.
 - Brand names and logos are trademarks of their respective owners. They are
   used only to identify each app's icon and imply no affiliation or
   endorsement. Neovim's mark (CC BY-SA 3.0) is not shipped: Neovim wears Vim's
