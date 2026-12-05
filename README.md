@@ -64,6 +64,10 @@ From a release folder (`crate-for-ryoku-<version>.tar.gz`):
 ./install.sh            # or bin/crate-for-ryoku install
 ```
 
+The first `install` applies the Crate rice and its icon theme. Run it again after
+an update: it refreshes the pieces and leaves your rice, dock, bar and icon theme
+as you have them (`--reapply` applies the Crate look again).
+
 `crate-for-ryoku status` shows each piece; `crate-for-ryoku uninstall` goes back
 to the icon theme and rice you had. To go back to stock Ryoku, delete the
 `[crate-for-ryoku]` block and run `sudo pacman -Syuu`: pacman moves the Ryoku
@@ -88,13 +92,13 @@ tarball) they fall back as follows:
 ```
 rice/crate        the rice (rice.json, wallpaper, launcher hero, fastfetch emblem)
 theme/crate       the colour scheme (roles, style, terminal) and its fonts
-icons/            crate-icons (build_icons.py) and crateize.py with its brand and Solar glyph map (python3 -m pytest icons/tests)
+icons/            crate-icons (build_icons.py), Orca's whale (orca/) and crateize.py with its brand and Solar glyph map (python3 -m pytest icons/tests)
 plugin/crate-mark the bar plugin
 launcher/         Crate Palette, the Super+Space launcher (node --test launcher/crate-palette/tests/)
 shell/            the eza theme and the Pure prompt
 wallpaper/        the Groove and Sheen wallpaper generators (render.sh)
 apps/             app themes: ZapFast, Obsidian, Firefox and Chrome (build.py; python3 -m pytest apps/tests)
-package/          build.sh, install.sh, uninstall.sh, the lock-skin helpers and the icon watcher units
+package/          build.sh, install.sh, uninstall.sh, the lock-skin helpers and the icon watcher units (python3 -m pytest package/tests)
 lockscreen/       the Crate lock skins crate/hero and crate/orbit for Ryoku's qylock (lockscreen/preview.sh, lockscreen/tests/run.sh)
 bin/              the crate-for-ryoku command
 packaging/aur/    the crate-for-ryoku PKGBUILD (it also offers the Chrome theme to every user)
