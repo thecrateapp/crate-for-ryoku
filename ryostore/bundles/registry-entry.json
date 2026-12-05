@@ -1,7 +1,7 @@
 {
   "id": "crate-for-ryoku",
   "name": "Crate for Ryoku",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "path": "bundles/crate-for-ryoku",
   "author": "Diego 🥷🏻",
   "upstream": "https://github.com/thecrateapp/crate-for-ryoku",
@@ -23,7 +23,7 @@
     "assets/crate-mark-panel.png"
   ],
   "manifest": "bundle.json",
-  "manifestSha256": "218264e2310082ad0ac26c6be90e3e8b98fab0efa7595511fbd233055c603fc2",
+  "manifestSha256": "8de7017badbdd5ec2b7d3096dc6701030ce76a681631b976064edb831ec02396",
   "components": [
     {
       "type": "package",
