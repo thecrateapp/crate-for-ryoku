@@ -29,7 +29,8 @@ usage() {
 Crate for Ryoku $(cat "$HOME_DIR/$VERSION_FILE")
 
 usage: crate-for-ryoku <command> [options]
-  install [opts]    lay Crate for Ryoku into your home and apply the rice
+  install [opts]    lay Crate for Ryoku into your home; the first time it applies
+                    the rice, an update leaves your look as it is
                     (options: see crate-for-ryoku install --help)
   uninstall [opts]  remove it and go back to what you had before
   status            what is installed, piece by piece

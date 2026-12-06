@@ -27,8 +27,9 @@ usage: install.sh [options]
   --no-plugin      skip the crate-mark bar plugin
   --no-wallpapers  do not copy the wallpaper set into $WALLDIR
   --no-lockscreen  skip the Crate lock skins (crate/hero, crate/orbit)
-  --reapply        apply the rice again even if Crate is already active
-                   (Ryoku's .previous snapshot then holds the current Crate state)
+  --reapply        apply the Crate rice, colours and icon theme again; an update
+                   otherwise leaves your look as it is (Ryoku's .previous
+                   snapshot then holds what you had before)
   --no-obsidian    leave your Obsidian vaults alone (by default each vault gets
                    the Crate theme, selected; uninstall selects your old one)
   --no-firefox     leave Firefox alone (by default its profile's chrome/ folder,
@@ -85,6 +86,12 @@ for old_new in "$DATA/crate-rice:$DATA/crate-for-ryoku" "$CFG/crate-rice:$CFG/cr
   if [ -e "$new" ]; then rm -r -- "$old"; else mkdir -p "$(dirname "$new")" && mv "$old" "$new"; fi
   say "moved $old -> $new"
 done
+
+# an update: a previous run reached its end. It refreshes the pieces and leaves
+# the look (rice, colours, icon theme, bar) as the user has it by now
+UPDATE=0
+[ -f "$STATE/version" ] && UPDATE=1
+PLUGIN_ADDED=0
 
 mkdir -p "$STATE"
 # What uninstall.sh goes back to. Written once, on the first install, so a
@@ -166,11 +173,13 @@ if [ "$PLUGIN" = 1 ]; then
   if [ -z "$have" ]; then
     say "bar plugin crate-mark $want"
     ryoku plugin add "$HERE/plugin/crate-mark" --bar --yes
+    PLUGIN_ADDED=1
   elif [ "$have" != "$want" ]; then
     # ryoku plugin has no upgrade verb: remove, add, and place it again below
     say "bar plugin crate-mark $have -> $want"
     ryoku plugin remove crate-mark
     ryoku plugin add "$HERE/plugin/crate-mark" --bar --yes
+    PLUGIN_ADDED=1
   else
     say "bar plugin crate-mark $want already installed"
   fi
@@ -180,25 +189,33 @@ if [ "$PLUGIN" = 1 ]; then
   cp "$HERE/crate-presence.sh" "$DATA/crate-for-ryoku/crate-presence.sh"
 fi
 
+place_mark() {
+  ryoku-shell bar move crate-mark --section left --after launcher >/dev/null || warn "could not place crate-mark after the launcher"
+}
+
 if [ "$APPLY" = 1 ]; then
-  if [ "$(active_rice)" = crate ] && [ "$REAPPLY" = 0 ]; then
-    say "Crate is already the active rice: not re-applying, so your .previous snapshot stays as it is"
-    if [ "$PLUGIN" = 1 ]; then
-      ryoku-shell bar move crate-mark --section left --after launcher >/dev/null || warn "could not place crate-mark after the launcher"
-    fi
+  if [ "$UPDATE" = 1 ] && [ "$REAPPLY" = 0 ]; then
+    say "updating: your rice, dock, bar and icon theme stay as they are (--reapply applies the Crate look again)"
+    # a new version of the mark was removed and added, so it needs its place again
+    [ "$PLUGIN_ADDED" = 0 ] || place_mark
   else
-    # Ryoku overwrites .previous on every apply; keep a copy of the one we replace.
-    if [ -d "$CFG/ryoku/rices/.previous" ]; then
-      cp -a "$CFG/ryoku/rices/.previous" "$STATE/previous-slot-$(date +%Y%m%d-%H%M%S)"
+    if [ "$(active_rice)" = crate ] && [ "$REAPPLY" = 0 ]; then
+      say "Crate is already the active rice: not re-applying, so your .previous snapshot stays as it is"
+      [ "$PLUGIN" = 0 ] || place_mark
+    else
+      # Ryoku overwrites .previous on every apply; keep a copy of the one we replace.
+      if [ -d "$CFG/ryoku/rices/.previous" ]; then
+        cp -a "$CFG/ryoku/rices/.previous" "$STATE/previous-slot-$(date +%Y%m%d-%H%M%S)"
+      fi
+      say "applying the rice (ryoku-hub rice apply crate)"
+      ryoku-hub rice apply crate
+      # apply writes theme.theme but does not resolve the palette; this does.
+      ryoku-shell theme crate
     fi
-    say "applying the rice (ryoku-hub rice apply crate)"
-    ryoku-hub rice apply crate
-    # apply writes theme.theme but does not resolve the palette; this does.
-    ryoku-shell theme crate
-  fi
-  if [ "$ICONS" = 1 ]; then
-    say "icon theme crate-icons (GTK, Qt, KDE and gsettings)"
-    ryoku-hub desktop icon-theme set crate-icons
+    if [ "$ICONS" = 1 ]; then
+      say "icon theme crate-icons (GTK, Qt, KDE and gsettings)"
+      ryoku-hub desktop icon-theme set crate-icons
+    fi
   fi
   # the dock and launcher re-index icons on a shell reload
   ryoku-shell reload >/dev/null || true
@@ -233,8 +250,11 @@ PY
 fi
 
 if [ "$PLUGIN" = 1 ]; then
-  # forget the last decision so this install shows or hides the mark afresh
-  rm -f -- "$STATE/crate-present"
+  # forget the last decision so a first install, or a mark just added, is shown
+  # or hidden afresh; an update keeps a mark you hid
+  if [ "$UPDATE" = 0 ] || [ "$REAPPLY" = 1 ] || [ "$PLUGIN_ADDED" = 1 ]; then
+    rm -f -- "$STATE/crate-present"
+  fi
   bash "$DATA/crate-for-ryoku/crate-presence.sh" || true
   if [ "$(cat "$STATE/crate-present" 2>/dev/null)" = hidden ]; then
     say "the Crate app is not installed: the bar mark stays hidden until it is"

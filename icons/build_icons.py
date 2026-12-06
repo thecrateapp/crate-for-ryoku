@@ -431,6 +431,8 @@ Brand marks: Tabler Icons by Pawel Kuna, MIT License (https://tabler.io/icons),
   (https://simpleicons.org), simple-icons {simple}; recoloured and drawn with
   Crate's line weight. Brand names and logos are trademarks of their respective
   owners; their use here identifies the apps and implies no endorsement.
+Orca's whale: Emoji One (monotone) "whale", CC BY 4.0, recoloured in white and
+  cyan with a heavier line.
 Crate logo: Crate (cratemusic.app).
 Tiles, folders and the build script: part of Crate for Ryoku.
 """
@@ -442,6 +444,8 @@ def main(out, logo_path):
     # for the fixed sizes (16 to 32 px)
     decks, decks_small = (open(os.path.join(os.path.dirname(logo_path), name)).read()
                           for name in ("decks-logo.svg", "decks-favicon.svg"))
+    whales = {name: open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "orca", name + ".svg")).read()
+              for name in ("whale", "whale-small")}
     dirs, sections = [], []
     for size in SIZES:
         name = "scalable" if size == "scalable" else f"{size}x{size}"
@@ -478,6 +482,10 @@ def main(out, logo_path):
             put(os.path.join(apps, n + ".svg"), data)
         data = crate_svg(size, decks if size == "scalable" else decks_small)
         put(os.path.join(apps, "app.cratemusic.decks.svg"), data)
+        # Orca, the agent IDE: a whale, under both names the desktop looks it up
+        # by (its window class, orca, is also the screen reader's entry)
+        for n in ("orca", "orca-ide"):
+            put(os.path.join(apps, n + ".svg"), whales["whale-small" if size in (16, 22, 24) else "whale"])
         for emblem, names in PLACES.items():
             data = folder_svg(emblem, size)
             for n in names:
